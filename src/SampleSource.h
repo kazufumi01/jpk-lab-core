@@ -5,6 +5,7 @@
 // Loading happens on the message thread; the audio thread only swaps a pointer under a try-lock.
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <memory>
+#include <optional>
 
 namespace jpk
 {
@@ -27,8 +28,24 @@ public:
         return files;
     }
 
-    /** Message thread. Reads, converts to stereo and to the given sample rate, then hands it to the audio thread. */
-    bool load (const juce::File& file, double targetSampleRate, juce::String* error = nullptr)
+    /** RMS level (dBFS, both channels, ignoring near-silent 50 ms blocks) — used to normalise material. */
+    static float gatedRmsDb (const juce::AudioBuffer<float>& b, double fs)
+    {
+        const int blk = std::max (64, (int) (fs * 0.05));
+        double sum = 0.0; long long n = 0;
+        for (int start = 0; start + blk <= b.getNumSamples(); start += blk)
+        {
+            double e = 0.0;
+            for (int c = 0; c < b.getNumChannels(); ++c) { const float* d = b.getReadPointer (c, start); for (int i = 0; i < blk; ++i) e += (double) d[i] * d[i]; }
+            e /= (double) blk * b.getNumChannels();
+            if (e > 1.0e-7) { sum += e; ++n; }   // skip blocks quieter than −70 dBFS
+        }
+        return n > 0 ? (float) (10.0 * std::log10 (sum / (double) n)) : -200.0f;
+    }
+
+    /** Message thread. Reads, converts to stereo and to the given sample rate, then hands it to the audio thread.
+        normaliseToDb: if set (e.g. −18), the material is scaled so its gated RMS sits at that level. */
+    bool load (const juce::File& file, double targetSampleRate, juce::String* error = nullptr, std::optional<float> normaliseToDb = std::nullopt)
     {
         juce::AudioFormatManager fm; fm.registerBasicFormats();
         std::unique_ptr<juce::AudioFormatReader> reader (fm.createReaderFor (file));
@@ -53,6 +70,11 @@ public:
                 juce::LagrangeInterpolator li;
                 li.process (ratio, raw.getReadPointer (c), fresh->getWritePointer (c), outLen);
             }
+        }
+        if (normaliseToDb.has_value())
+        {
+            const float rms = gatedRmsDb (*fresh, targetSampleRate);
+            if (rms > -150.0f) fresh->applyGain (juce::Decibels::decibelsToGain (juce::jlimit (-30.0f, 30.0f, *normaliseToDb - rms)));
         }
         {
             const juce::SpinLock::ScopedLockType sl (lock);

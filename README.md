@@ -8,7 +8,7 @@ MIX練習系 Lab（Mix Balance Lab、Cleanup Lab、今後の Pan & Width Lab な
 | MeterDSP.h | K特性、True Peak、VU（IEC ballistics）、300ms RMS、ラウドネス用ブロック、チャンネルプローブ | Mix Balance Lab 0.1.0 |
 | Meters.h | MeterBank：3系統（例 Clean/Dirty/処理後）の Peak・RMS・VU・LUFS-M/S/I・<40Hz・14kHz< | Cleanup Lab 0.1.5 |
 | LevelMatch.h | 音量をそろえた A/B（K特性・3秒窓で B を A のラウドネスに合わせる、±18dB） | 新規 |
-| SampleSource.h | 練習素材の WAV/AIFF/FLAC ループ再生（~/Music/JPK Lab Samples、メッセージスレッドで読み込み） | 新規 |
+| SampleSource.h | 練習素材の WAV/AIFF/FLAC ループ再生（~/Music/JPK Lab Samples、メッセージスレッドで読み込み、任意で RMS 正規化） | 新規（0.1.1 で正規化を追加） |
 | StemSynth.h | 内蔵デモ素材（4ステム×5パターンの合成ループ） | Mix Balance Lab 0.1.0 |
 | ScalingEditor.h | ウィンドウ全体の表示倍率（メニュー＋リサイズ） | Mix Balance Lab 0.1.0 |
 
