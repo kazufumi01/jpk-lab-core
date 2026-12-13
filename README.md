@@ -10,11 +10,14 @@ MIX練習系 Lab（Mix Balance Lab、Cleanup Lab、今後の Pan & Width Lab な
 | LevelMatch.h | 音量をそろえた A/B（K特性・3秒窓で B を A のラウドネスに合わせる、±18dB） | 新規 |
 | SampleSource.h | 練習素材の WAV/AIFF/FLAC ループ再生（~/Music/JPK Lab Samples、メッセージスレッドで読み込み、任意で RMS 正規化） | 新規（0.1.1 で正規化を追加） |
 | ResonanceSuppressor.h | レゾナンスサプレッサー（STFT N=2048、Web reso-lab の RSCore/RSStream を移植、ステレオリンク、固定レイテンシー N） | 新規（0.1.2） |
+| StereoMeter.h | 相関計：相関・L/R バランス・幅（S/M）・モノ化時の低下（K特性）・パン位置（−3dB則の逆関数） | 新規（0.1.3） |
+| LabMission.h | ミッション枠組み：Text（日英）・難易度と許容倍率・結果採点（Criterion/ScoreResult）・3段ヒント・進捗（合格／ヒント数） | 新規（0.1.3、Cleanup Lab から一般化） |
 | StemSynth.h | 内蔵デモ素材（4ステム×5パターンの合成ループ） | Mix Balance Lab 0.1.0 |
 | ScalingEditor.h | ウィンドウ全体の表示倍率（メニュー＋リサイズ） | Mix Balance Lab 0.1.0 |
 
 ## 使う製品
-- Cleanup Lab（0.1.6〜）、Mix Balance Lab（0.1.1〜）
+- Cleanup Lab（0.1.6〜）、Mix Balance Lab（0.1.1〜）、Pan & Width Lab（0.1.0〜、core 0.1.3）
+- 既存の Cleanup／Mix Balance は 0.1.2／0.1.1 のまま（0.1.3 は新規ファイルの追加だけなので、同期しなくても動作は同じ）
 
 ## ルール
 - 音・計測値が変わる変更は、製品側でオプション（既定はオフ）にしてから入れる。
