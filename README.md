@@ -19,7 +19,7 @@ MIX練習系 Lab（Mix Balance Lab、Cleanup Lab、今後の Pan & Width Lab な
 | ScalingEditor.h | ウィンドウ全体の表示倍率（メニュー＋リサイズ） | Mix Balance Lab 0.1.0 |
 
 ## 使う製品
-- MSN040 Dynamics（0.1.0〜、core 0.1.6）
+- MSN040 Dynamics（0.1.0〜、core 0.1.6〜）
 - Cleanup Lab（0.1.6〜）、Mix Balance Lab（0.1.1〜）、Pan & Width Lab（0.1.0〜、core 0.1.3）
 - 既存の Cleanup／Mix Balance は 0.1.2／0.1.1 のまま（0.1.3 は新規ファイルの追加だけなので、同期しなくても動作は同じ）
 

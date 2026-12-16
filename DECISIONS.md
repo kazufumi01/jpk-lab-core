@@ -16,3 +16,4 @@
 | 2026-12-16 | MSN 共通の「自分の曲」モード用の部品 MyMix.h を追加（0.1.5）。既存ヘッダーは変更しない | MSN010〜065 の全プラグインで同じモード切替・ガイドランプ・スナップショットを使うため（仕様：Claude ドキュメント「MSN共通仕様案：自分の曲モード」） | 製品ごとに実装→挙動がずれる |
 | 2026-12-17 | MSN040 Dynamics 用に Compressor.h（CompCore.h と同一計算）と DynMeter.h を追加（0.1.6）。既存ヘッダーは変更しない。ModCore.h（26機種）は使わない | 製品DSPの mod::Core と comp::Core は理想設定で同一結果（実測）。初級5・10の数値再現に必要なのは comp::Core だけ。Web ノートのコンプ（strip-worklet.js）とも GR が 6e-7 dB 以内で一致（tools/test_dyn） | ModCore を流用：機能過多 |
 | 2026-12-17 | Compressor.h は Ratio 1:1・入力 0 dB・Makeup 0・Mix 100%・先読みなし・素子 VCA のとき、入力をそのままコピーする（ビット一致） | 自分の曲モードの約束「初期値では出力＝入力」を丸め誤差に頼らず保証するため | 計算結果が 1.0 倍になることに頼る：丸めで保証できない |
+| 2026-12-17 | StemSynth.h に getter（kBpms・kKickBeats・loopLength・position・currentVariation・sampleRate）を追加（0.1.7）。音は変えない（キックの拍表を定数へ移しただけ） | MSN040 が拍の位置から「頭の通り」「戻り」を測るため。拍表を2か所に持つと食い違う | 製品側に拍表を複製：音と食い違うおそれ |

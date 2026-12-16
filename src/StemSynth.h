@@ -51,12 +51,11 @@ public:
         fs = std::max (8000.0, sampleRate);
         pos = 0;
 
-        static const double bpms[kNumVariations] = { 96.0, 116.0, 84.0, 124.0, 92.0 };
         const double targetE = std::pow (10.0, (-16.0 + 0.691) / 10.0);
 
         for (int v = 0; v < kNumVariations; ++v)
         {
-            const double beatS = 60.0 / bpms[v];
+            const double beatS = 60.0 / kBpms[v];
             const int len = std::max (1024, (int) std::round (fs * beatS * 8.0)); // 2 bars of 4/4 (3.87 - 5.71 s)
             loopLens[(size_t) v] = len;
 
@@ -98,6 +97,23 @@ public:
             }
         }
     }
+
+    // Timing of the built-in loops (additive getters for products that need the beat positions, e.g. MSN040 Dynamics).
+    static constexpr double kBpms[kNumVariations] = { 96.0, 116.0, 84.0, 124.0, 92.0 };
+    /** Kick positions in beats within the 2-bar loop (8 beats × … ; −1 = unused slot). Same table the kick stem is rendered from. */
+    static constexpr double kKickBeats[kNumVariations][8] = {
+        { 0.0, 1.0, 2.0, 2.75, 3.0, 4.0, 5.0, 6.5 },         // 0: Pop 96
+        { 0.0, 1.0, 2.0, 3.0,  4.0, 5.0, 6.0, 7.0 },         // 1: Dance 4-on-floor
+        { 0.0, 1.5, 2.0, 3.75, 4.0, 5.5, 6.0, 7.5 },         // 2: R&B pocket
+        { 0.0, 1.5, 2.0, 2.5,  4.0, 5.5, 6.0, 7.25 },        // 3: Rock syncopated
+        { 0.0, 1.75, 2.5, 4.0, 5.25, 6.0, 7.5, -1.0 }        // 4: Trap 808
+    };
+    int loopLength (int v) const { return loopLens[(size_t) juce::jlimit (0, kNumVariations - 1, v)]; }
+    int loopLength() const { return loopLens[(size_t) curVar]; }
+    int currentVariation() const { return curVar; }
+    /** Position inside the loop of the next sample that getSampleFrame (0, …) returns. */
+    long long position() const { return pos; }
+    double sampleRate() const { return fs; }
 
     void resetPosition() { pos = 0; }
     void setVariation (int v) { curVar = juce::jlimit (0, kNumVariations - 1, v); }
@@ -141,20 +157,13 @@ private:
 
     void renderKick (int v, double beatS, int len)
     {
-        const double patterns[kNumVariations][8] = {
-            { 0.0, 1.0, 2.0, 2.75, 3.0, 4.0, 5.0, 6.5 },         // 0: Pop 96
-            { 0.0, 1.0, 2.0, 3.0,  4.0, 5.0, 6.0, 7.0 },         // 1: Dance 4-on-floor
-            { 0.0, 1.5, 2.0, 3.75, 4.0, 5.5, 6.0, 7.5 },         // 2: R&B pocket
-            { 0.0, 1.5, 2.0, 2.5,  4.0, 5.5, 6.0, 7.25 },        // 3: Rock syncopated
-            { 0.0, 1.75, 2.5, 4.0, 5.25, 6.0, 7.5, -1.0 }        // 4: Trap 808
-        };
         const double fBase[kNumVariations]  = { 50.0, 54.0, 44.0, 58.0, 42.0 };
         const double fSweep[kNumVariations] = { 110.0, 130.0, 85.0, 95.0, 90.0 };
         const double decay[kNumVariations]  = { 0.14, 0.11, 0.22, 0.09, 0.28 };
         const double clickLvl[kNumVariations] = { 0.25, 0.35, 0.12, 0.42, 0.18 };
 
         const int dur = (int) (0.45 * fs);
-        for (double b : patterns[v])
+        for (double b : kKickBeats[v])
         {
             if (b < 0.0) continue;
             const int s0 = (int) std::round (b * beatS * fs);
