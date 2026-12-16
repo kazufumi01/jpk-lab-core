@@ -4,6 +4,8 @@
      作業を終えるAIは、下の「現在地」を更新してから離れること。 -->
 
 ## 現在地（手動/AI更新欄）
+- 2026-12-17 追記（Claude・MSN040 段階1）：0.1.6 に Compressor.h・DynMeter.h・tools/test_dyn を追加（未コミット）。`bash tools/test_dyn/run.sh` で T1 素通し・T2 comp::Core と同一・T3 Webノートと同一（6e-7 dB）・T4 サンプルレート・T6 単調性が通ることを確認（Linux で実行。Mac では未実行）。ビルド（JUCE）・DAW は未確認。
+- 2026-12-16 記録整合（Claude・読み取り確認：git log/Releases）：jpk-lab-core 0.1.5（MyMix：My Mix/Lessons 切替・共有設定・ガイドライト）は d84d8fd で main にコミット・push 済み。バージョンは VERSION ファイルで管理（CMakeLists.txt は無い）。MSN010/020/025/060/065 がこれを同期して使用。下の「未設定」「2026-12-12」の記述は古い。
 - 最終更新：2026-12-12（引き継ぎキット初期導入）
 - バージョン（CMakeLists.txt）：未設定（要確認）
 - ビルド・auval・実機確認：要確認（直近の状態は下の自動スナップショットを参照）
