@@ -12,6 +12,7 @@ MIX練習系 Lab（Mix Balance Lab、Cleanup Lab、今後の Pan & Width Lab な
 | ResonanceSuppressor.h | レゾナンスサプレッサー（STFT N=2048、Web reso-lab の RSCore/RSStream を移植、ステレオリンク、固定レイテンシー N） | 新規（0.1.2） |
 | StereoMeter.h | 相関計：相関・L/R バランス・幅（S/M）・モノ化時の低下（K特性）・パン位置（−3dB則の逆関数） | 新規（0.1.3） |
 | LabMission.h | ミッション枠組み：Text（日英）・難易度と許容倍率・結果採点（Criterion/ScoreResult）・3段ヒント・進捗（合格／ヒント数） | 新規（0.1.3、Cleanup Lab から一般化） |
+| MyMix.h | 「自分の曲」モード共通：Mode（自分の曲／練習）と起動時の既定、ガイドランプ（Lamp・GuideItem）、トラックの役割（Role）、練習中に道具の値を退避するスナップショット（MyMixSnapshot） | 新規（0.1.5） |
 | StemSynth.h | 内蔵デモ素材（4ステム×5パターンの合成ループ） | Mix Balance Lab 0.1.0 |
 | ScalingEditor.h | ウィンドウ全体の表示倍率（メニュー＋リサイズ） | Mix Balance Lab 0.1.0 |
 
