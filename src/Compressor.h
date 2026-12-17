@@ -47,11 +47,11 @@ public:
         auto tc = [this] (double msec) { return std::exp (-1.0 / (std::max (msec, 0.001) * 0.001 * fs)); };
         aA = tc (p.attack); aR = tc (p.release); aM = tc (p.rmsMs);
         oFA = tc (10); oFR = tc (60); oSA = tc (30); oMU = tc (1500); oMD = tc (4000);
-        dcR = std::exp (-2.0 * M_PI * 8.0 / fs);
+        dcR = std::exp (-2.0 * 3.14159265358979323846 * 8.0 / fs);
         hpfOn = p.scHpfHz >= 20.0;
         if (hpfOn)
         {
-            const double w0 = 2.0 * M_PI * std::min (p.scHpfHz, fs * 0.45) / fs, c = std::cos (w0), al = std::sin (w0) / (2.0 * 0.70710678);
+            const double w0 = 2.0 * 3.14159265358979323846 * std::min (p.scHpfHz, fs * 0.45) / fs, c = std::cos (w0), al = std::sin (w0) / (2.0 * 0.70710678);
             const double a0 = 1.0 + al;
             hb0 = (1.0 + c) * 0.5 / a0; hb1 = -(1.0 + c) / a0; ha1 = -2.0 * c / a0; ha2 = (1.0 - al) / a0;
         }
