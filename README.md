@@ -16,6 +16,7 @@ MIX練習系 Lab（Mix Balance Lab、Cleanup Lab、今後の Pan & Width Lab な
 | StemSynth.h | 内蔵デモ素材（4ステム×5パターンの合成ループ） | Mix Balance Lab 0.1.0 |
 | Compressor.h | コンプ本体 jpk::dyn::Core（CompAnatomyLab2 の comp::Core と同じ計算。Ratio 1:1・Makeup 0 などは入力をそのまま通す＝ビット一致） | 新規（0.1.6） |
 | LabLookAndFeel.h | Lab シリーズの配色・フォント・ノブ/ボタン/コンボの見た目（Pan & Width / Cleanup からの複製） | 新規（0.1.8） |
+| LabTexture.h | パネル質感（粉体塗装の微粒子＋水平ヘアライン、256pxタイルを生成。パネル地にのみ重ねる）と四隅のネジ | 新規（0.1.9） |
 | DynMeter.h | 直近6秒の GR（95%点）・RANGE・圧縮している時間、拍の位置が分かる素材での「頭の通り」「戻り」（JUCE 不要） | 新規（0.1.6） |
 | ScalingEditor.h | ウィンドウ全体の表示倍率（メニュー＋リサイズ） | Mix Balance Lab 0.1.0 |
 

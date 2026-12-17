@@ -76,16 +76,24 @@ inline void LabLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, i
     const bool bipolar = (bool) s.getProperties().getWithDefault ("bipolar", false);
     const float mid = 0.5f * (start + end);
 
-    g.setColour (ui::kLine.brighter (0.25f)); g.fillEllipse (cx - radius, cy - radius, radius * 2.0f, radius * 2.0f);
-    g.setColour (ui::kBg); g.drawEllipse (cx - radius, cy - radius, radius * 2.0f, radius * 2.0f, 1.2f);
-
-    juce::Path track; track.addCentredArc (cx, cy, radius - 3.0f, radius - 3.0f, 0.0f, start, end, true);
-    g.setColour (ui::kLine.brighter (0.45f));
-    g.strokePath (track, juce::PathStrokeType (3.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-
-    juce::Path value; value.addCentredArc (cx, cy, radius - 3.0f, radius - 3.0f, 0.0f, bipolar ? mid : start, angle, true);
-    g.setColour (ui::kAccent);
-    g.strokePath (value, juce::PathStrokeType (3.5f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    // Powder-coat dial (12/17): dark radial gradient (lit from the upper left), soft drop shadow, a highlight on the upper rim.
+    for (int i = 3; i >= 1; --i)   // shadow: three soft rings under the dial
+    {
+        const float grow = (float) i * 1.3f;
+        g.setColour (juce::Colours::black.withAlpha (0.16f));
+        g.fillEllipse (cx - radius - grow * 0.4f, cy - radius + 2.0f - grow * 0.2f, radius * 2.0f + grow * 0.8f, radius * 2.0f + grow);
+    }
+    {
+        juce::ColourGradient body (juce::Colour (0xff4d535c), cx - radius * 0.35f, cy - radius * 0.45f, juce::Colour (0xff262a30), cx + radius * 0.9f, cy + radius * 0.95f, true);
+        body.addColour (0.55, juce::Colour (0xff343940));
+        g.setGradientFill (body);
+        g.fillEllipse (cx - radius, cy - radius, radius * 2.0f, radius * 2.0f);
+    }
+    g.setColour (ui::kBg); g.drawEllipse (cx - radius, cy - radius, radius * 2.0f, radius * 2.0f, 1.0f);
+    {   // upper-rim highlight
+        juce::Path rim; rim.addCentredArc (cx, cy, radius - 0.8f, radius - 0.8f, 0.0f, -2.2f, -0.35f, true);
+        g.setColour (juce::Colours::white.withAlpha (0.20f)); g.strokePath (rim, juce::PathStrokeType (1.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    }
 
     if (bipolar)   // centre mark at 12 o'clock, outside the knob
     {
@@ -94,22 +102,24 @@ inline void LabLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, i
         g.drawLine (cx, cy - radius - 7.0f, cx, cy - radius + 1.0f, 2.0f);
     }
 
-    const float pointer = radius - 8.0f;
+    // pointer as in the approved sample (texture option A): one coloured line from near the rim (0.80 R) to 0.17 R, no centre dot, no value arc
     juce::Path needle;
-    needle.startNewSubPath (cx + std::sin (angle) * 4.0f, cy - std::cos (angle) * 4.0f);
-    needle.lineTo (cx + std::sin (angle) * pointer, cy - std::cos (angle) * pointer);
-    g.setColour (ui::kText);
-    g.strokePath (needle, juce::PathStrokeType (2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-    g.setColour (ui::kAccent); g.fillEllipse (cx - 2.5f, cy - 2.5f, 5.0f, 5.0f);
+    needle.startNewSubPath (cx + std::sin (angle) * radius * 0.17f, cy - std::cos (angle) * radius * 0.17f);
+    needle.lineTo (cx + std::sin (angle) * radius * 0.80f, cy - std::cos (angle) * radius * 0.80f);
+    g.setColour (juce::Colour (0xff5fd1b0));
+    g.strokePath (needle, juce::PathStrokeType (juce::jmax (2.2f, radius * 0.085f), juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 }
 
 inline void LabLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& b, const juce::Colour&, bool over, bool down)
 {
     auto r = b.getLocalBounds().toFloat().reduced (1.0f);
     const bool active = b.getToggleState();
-    const auto fill = active ? ui::kAccent.withAlpha (0.19f) : (down ? ui::kLine.brighter (0.35f) : ui::kPanel.brighter (over ? 0.16f : 0.04f));
-    g.setColour (fill); g.fillRoundedRectangle (r, 6.0f);
-    g.setColour (active ? ui::kAccent.withAlpha (0.85f) : ui::kLine.brighter (0.3f));
+    const auto base = active ? ui::kAccent.withAlpha (0.19f) : (down ? ui::kLine.brighter (0.2f) : ui::kPanel.brighter (over ? 0.10f : 0.04f));
+    // matte: a very flat vertical gradient (lighter at the top) and a faint top highlight, no gloss
+    g.setGradientFill (juce::ColourGradient (base.brighter (0.05f), r.getX(), r.getY(), base.darker (0.06f), r.getX(), r.getBottom(), false));
+    g.fillRoundedRectangle (r, 6.0f);
+    g.setColour (juce::Colours::white.withAlpha (down ? 0.0f : 0.06f)); g.drawLine (r.getX() + 6.0f, r.getY() + 1.0f, r.getRight() - 6.0f, r.getY() + 1.0f, 1.0f);
+    g.setColour (active ? ui::kAccent.withAlpha (0.85f) : juce::Colours::black.withAlpha (0.55f));
     g.drawRoundedRectangle (r, 6.0f, active ? 1.3f : 0.9f);
 }
 
