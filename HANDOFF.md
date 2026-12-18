@@ -4,6 +4,7 @@
      作業を終えるAIは、下の「現在地」を更新してから離れること。 -->
 
 ## 現在地（手動/AI更新欄）
+- 2026-12-18 追記（Claude）：VERSION 0.1.18。JpkFlat.h に HelpBubble・CommonControls/attachCommonHelp（共通ボタンのヘルプ文 JA/EN）・wrapLines/drawLines（行間 1.4）を追加。MSN040/050/070/080/090 に vendor 済み。未コミット。
 - 2026-12-17 追記（Claude・MSN040 段階1）：0.1.6 に Compressor.h・DynMeter.h・tools/test_dyn を追加（未コミット）。`bash tools/test_dyn/run.sh` で T1 素通し・T2 comp::Core と同一・T3 Webノートと同一（6e-7 dB）・T4 サンプルレート・T6 単調性が通ることを確認（Linux で実行。Mac では未実行）。ビルド（JUCE）・DAW は未確認。
 - 2026-12-16 記録整合（Claude・読み取り確認：git log/Releases）：jpk-lab-core 0.1.5（MyMix：My Mix/Lessons 切替・共有設定・ガイドライト）は d84d8fd で main にコミット・push 済み。バージョンは VERSION ファイルで管理（CMakeLists.txt は無い）。MSN010/020/025/060/065 がこれを同期して使用。下の「未設定」「2026-12-12」の記述は古い。
 - 最終更新：2026-12-12（引き継ぎキット初期導入）
@@ -24,3 +25,6 @@
   - `src/StemSynth.h`
   - `src/MeterDSP.h`
 <!-- AUTO-SNAPSHOT-END -->
+
+- 2026-12-18: MSN090 Bus は新規 core なし（Compressor/DynMeter/EqCore を再利用）。core は 0.1.16 のまま。
+- 2026-12-18 追記: VERSION 0.1.17。JpkTokens.h / JpkFlat.h（FlatButton・ArcKnob・LessonPicker・縦メーター・フラット針VU・CreditLabel・FlatLookAndFeel）追加、MSN090Bus で試用。未コミット。フォント（Inter/Plex Mono）は未同梱で Hiragino Sans / Menlo 代用。
