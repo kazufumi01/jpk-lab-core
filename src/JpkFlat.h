@@ -37,6 +37,179 @@ inline void drawRich (juce::Graphics& g, const juce::String& s, juce::Rectangle<
     tl.draw (g, r.withTrimmedTop (juce::jmax (0.0f, (r.getHeight() - tl.getHeight()) * 0.5f)));
 }
 
+// ---- Mission step list ------------------------------------------------------------------------------------------------------
+/** Splits a mission text into short steps (max `maxSteps`): "1)" / circled-digit markers first, otherwise sentences. */
+inline std::vector<juce::String> splitSteps (const juce::String& text, int maxSteps = 4)
+{
+    std::vector<juce::String> parts;
+    auto isCircled = [] (juce::juce_wchar c) { return c >= 0x2460 && c <= 0x2468; };
+    juce::String cur; int marks = 0;
+    const int n = text.length();
+    for (int i = 0; i < n; ++i)
+    {
+        const auto c = text[i];
+        const bool circled = isCircled (c);
+        const bool digitParen = juce::CharacterFunctions::isDigit (c) && i + 1 < n && text[i + 1] == ')' && (i == 0 || text[i - 1] == ' ' || text[i - 1] == 0x3000);
+        if (circled || digitParen)
+        {
+            if (marks > 0 && cur.trim().isNotEmpty()) parts.push_back (cur.trim());
+            cur = {}; ++marks;
+            if (digitParen) ++i;
+            continue;
+        }
+        cur += juce::String::charToString (c);
+    }
+    if (cur.trim().isNotEmpty() && marks > 0) parts.push_back (cur.trim());
+    if (marks < 2)
+    {
+        parts.clear(); cur = {};
+        for (int i = 0; i < n; ++i)
+        {
+            const auto c = text[i];
+            cur += juce::String::charToString (c);
+            const bool end = c == 0x3002 || c == 0xFF01 || c == 0xFF1F || (c == '.' && (i + 1 >= n || text[i + 1] == ' ')) || c == '!';
+            if (end) { if (cur.trim().isNotEmpty()) parts.push_back (cur.trim()); cur = {}; }
+        }
+        if (cur.trim().isNotEmpty()) parts.push_back (cur.trim());
+    }
+    for (auto& p : parts) p = p.trimCharactersAtEnd (juce::String::charToString (0x3002) + ".;").trim();
+    while ((int) parts.size() > maxSteps) { parts[parts.size() - 2] += " " + parts.back(); parts.pop_back(); }
+    return parts;
+}
+
+/** Wraps every occurrence of the given control names in ** (longest names first, no nesting). */
+inline juce::String boldTerms (const juce::String& s, juce::StringArray terms)
+{
+    terms.sort (false);
+    std::vector<juce::String> t (terms.begin(), terms.end());
+    std::sort (t.begin(), t.end(), [] (const juce::String& a, const juce::String& b) { return a.length() > b.length(); });
+    std::vector<char> mark ((size_t) s.length(), 0);
+    for (const auto& term : t)
+    {
+        if (term.isEmpty()) continue;
+        for (int at = s.indexOf (0, term); at >= 0; at = s.indexOf (at + term.length(), term))
+        {
+            bool free = true;
+            for (int k = at; k < at + term.length(); ++k) free = free && ! mark[(size_t) k];
+            if (free) for (int k = at; k < at + term.length(); ++k) mark[(size_t) k] = 1;
+        }
+    }
+    juce::String out; bool in = false;
+    for (int i = 0; i < s.length(); ++i)
+    {
+        if (mark[(size_t) i] && ! in) { out += "**"; in = true; }
+        if (! mark[(size_t) i] && in) { out += "**"; in = false; }
+        out += juce::String::charToString (s[i]);
+    }
+    if (in) out += "**";
+    return out;
+}
+
+/** Numbered step list (spec: 15 px text, 22 px square number chips, control names bold, max 4 steps, each at most 4 lines). */
+class StepList
+{
+public:
+    static constexpr float kPx = 15.0f;
+    static constexpr int kGap = 8, kMaxLines = 4, kLineH = 22;
+    void set (const juce::String& text, const juce::StringArray& terms = {}, int maxSteps = 4)
+    {
+        items.clear();
+        for (auto& s : splitSteps (text, maxSteps)) items.push_back (boldTerms (s, terms));
+    }
+    void setSteps (const std::vector<juce::String>& v) { items = v; }
+    bool empty() const { return items.empty(); }
+    int size() const { return (int) items.size(); }
+    int height (int width) const
+    {
+        int h = 0;
+        for (int i = 0; i < size(); ++i) h += rowH (i, width) + (i > 0 ? kGap : 0);
+        return h;
+    }
+    void paint (juce::Graphics& g, juce::Rectangle<int> r) const
+    {
+        for (int i = 0; i < size(); ++i)
+        {
+            const int h = rowH (i, r.getWidth());
+            auto row = r.removeFromTop (h); r.removeFromTop (kGap);
+            auto chip = row.removeFromLeft (dim::chip).removeFromTop (dim::chip);
+            g.setColour (col::hotBg); g.fillRect (chip);
+            g.setColour (col::hotFg); g.setFont (mono (12.0f, true)); g.drawText (juce::String (i + 1), chip, juce::Justification::centred, false);
+            row.removeFromLeft (10);
+            const auto lines = wrap (items[(size_t) i], (float) row.getWidth());
+            const int top = row.getY() + juce::jmax (0, (dim::chip - (int) lines.size() * kLineH) / 2);
+            for (size_t k = 0; k < lines.size(); ++k)
+            {
+                juce::AttributedString as; as.setWordWrap (juce::AttributedString::none);
+                for (const auto& run : lines[k]) as.append (run.t, sans (kPx, run.bold), col::text);
+                juce::TextLayout tl; tl.createLayout (as, 2000.0f);
+                tl.draw (g, juce::Rectangle<float> ((float) row.getX(), (float) (top + (int) k * kLineH), (float) row.getWidth() + 40.0f, (float) kLineH));
+            }
+        }
+    }
+private:
+    struct Run { juce::String t; bool bold; };
+    std::vector<juce::String> items;
+    static float cw (juce::juce_wchar c, bool bold)
+    {
+        juce::GlyphArrangement ga; ga.addLineOfText (sans (kPx, bold), juce::String::charToString (c), 0.0f, 0.0f);
+        return ga.getBoundingBox (0, -1, true).getWidth() + (c == ' ' ? kPx * 0.28f : 0.0f);
+    }
+    /** Greedy wrap into runs per line: breaks after spaces (Latin) or between any characters (Japanese). Cut with an ellipsis after kMaxLines. */
+    static std::vector<std::vector<Run>> wrap (const juce::String& s, float width)
+    {
+        struct Ch { juce::juce_wchar c; bool bold; float w; };
+        std::vector<Ch> all; bool bold = false;
+        for (int i = 0; i < s.length(); ++i)
+        {
+            if (s[i] == '*' && i + 1 < s.length() && s[i + 1] == '*') { bold = ! bold; ++i; continue; }
+            all.push_back ({ s[i], bold, cw (s[i], bold) });
+        }
+        std::vector<std::vector<Ch>> lines (1); float x = 0.0f;
+        auto noStart = [] (juce::juce_wchar c) { return c == 0x3001 || c == 0x3002 || c == 0xFF09 || c == 0xFF0C || c == ')' || c == ',' || c == '.' || c == 0x300D; };
+        for (const auto& ch : all)
+        {
+            if (x + ch.w > width && ! lines.back().empty() && ! noStart (ch.c))
+            {
+                auto& cur = lines.back(); std::vector<Ch> carry;
+                if (ch.c != ' ' && ch.c < 0x2E80)   // Latin word: move it to the next line
+                {
+                    int k = (int) cur.size();
+                    while (k > 0 && cur[(size_t) k - 1].c != ' ' && cur[(size_t) k - 1].c < 0x2E80) --k;
+                    if (k > 0) { carry.assign (cur.begin() + k, cur.end()); cur.erase (cur.begin() + k, cur.end()); }
+                }
+                lines.emplace_back (carry); x = 0.0f; for (const auto& c2 : carry) x += c2.w;
+            }
+            if (ch.c == ' ' && lines.back().empty()) continue;
+            lines.back().push_back (ch); x += ch.w;
+        }
+        if ((int) lines.size() > kMaxLines)
+        {
+            lines.resize ((size_t) kMaxLines);
+            auto& l = lines.back(); const float ew = cw (0x2026, false);
+            float tw = 0.0f; for (const auto& c : l) tw += c.w;
+            while (! l.empty() && tw + ew > width) { tw -= l.back().w; l.pop_back(); }
+            l.push_back ({ 0x2026, false, ew });
+        }
+        std::vector<std::vector<Run>> out;
+        for (auto& l : lines)
+        {
+            std::vector<Run> runs;
+            for (const auto& c : l)
+            {
+                if (runs.empty() || runs.back().bold != c.bold) runs.push_back ({ {}, c.bold });
+                runs.back().t += juce::String::charToString (c.c);
+            }
+            out.push_back (std::move (runs));
+        }
+        return out;
+    }
+    int rowH (int i, int width) const
+    {
+        const auto lines = wrap (items[(size_t) i], (float) (width - dim::chip - 10));
+        return juce::jmax (dim::chip, (int) lines.size() * kLineH);
+    }
+};
+
 // ---- FlatButton -----------------------------------------------------------------------------------------------------------
 /** Segment / button. Panel skin: raised, selected = #3B485A + white dot. Bar skin: #1C242E, selected #4B5A6E. Hot: white ground (STOP / DEMO). Outline: 1 px line. Corners are square. */
 class FlatButton : public juce::Button
@@ -78,7 +251,7 @@ public:
                 const float s = 16.0f, cy = r.getCentreY() - 8.0f;
                 if (icon == Icon::Stop) g.fillRect (c.x - s * 0.5f, cy - s * 0.5f, s, s);
                 else { juce::Path p; p.addTriangle (c.x - s * 0.4f, cy - s * 0.55f, c.x - s * 0.4f, cy + s * 0.55f, c.x + s * 0.6f, cy); g.fillPath (p); }
-                g.setFont (caps (10.0f, 0.08f)); g.drawText (smallCaption.toUpperCase(), r.withTop (r.getCentreY() + 6.0f).toNearestInt(), juce::Justification::centred, false);
+                g.setFont (caps (11.0f, 0.08f)); g.drawText (smallCaption.toUpperCase(), r.withTop (r.getCentreY() + 6.0f).toNearestInt(), juce::Justification::centred, false);
             }
             else if (icon == Icon::Retry)   // arrow around: used inside the top bar before the word
             {
@@ -131,6 +304,7 @@ public:
         setWantsKeyboardFocus (false);
         setMouseCursor (juce::MouseCursor::UpDownResizeCursor);
     }
+    void setDialSize (Size s) { size = s; repaint(); }
     int diameter() const { return size == Size::Large ? dim::knobL : size == Size::Medium ? dim::knobM : dim::knobS; }
     int arcWidth() const { return size == Size::Large ? dim::arcL : size == Size::Medium ? dim::arcM : dim::arcS; }
     float valuePx() const { return size == Size::Large ? dim::valL : size == Size::Medium ? dim::valM : dim::valS; }
@@ -165,7 +339,7 @@ public:
         g.setColour (col::sub); g.setFont (sans (11.0f).withExtraKerningFactor (0.03f));
         auto nameR = juce::Rectangle<float> (b.getX(), valueRect().getBottom() + 1.0f, b.getWidth(), 16.0f).toNearestInt();
         g.drawText (caption + (unitText.isEmpty() ? juce::String() : " " + unitText), nameR, juce::Justification::centred, false);
-        if (! en) { g.setFont (caps (10.0f, 0.08f)); g.drawText (juce::String::fromUTF8 ("\xe2\x80\xa2 LOCKED"), nameR.translated (0, 17), juce::Justification::centred, false); }
+        if (! en) { g.setFont (caps (11.0f, 0.08f)); g.drawText (juce::String::fromUTF8 ("\xe2\x80\xa2 LOCKED"), nameR.translated (0, 17), juce::Justification::centred, false); }
     }
 
     void mouseDown (const juce::MouseEvent& e) override { startValue = getValue(); dragged = false; juce::ignoreUnused (e); }
