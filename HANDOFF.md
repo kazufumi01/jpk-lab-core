@@ -1,3 +1,4 @@
+- 2026-12-19 追記（Claude）：0.1.19。JpkFlat.h に StepList / splitSteps / boldTerms、ArcKnob::setDialSize を追加、10px 文字を 11px に。010/020/025/030/060/065 の ThirdParty へは JpkFlat.h のみコピー（他ファイルは同期していない）。未コミット。
 # HANDOFF — 作業の現在地（jpk-lab-core）
 
 <!-- 受け取るAIはまずこのファイルと SPEC.md / DECISIONS.md を読むこと。
@@ -5,6 +6,11 @@
 
 ## 現在地（手動/AI更新欄）
 - 2026-12-18 追記（Claude）：VERSION 0.1.18。JpkFlat.h に HelpBubble・CommonControls/attachCommonHelp（共通ボタンのヘルプ文 JA/EN）・wrapLines/drawLines（行間 1.4）を追加。MSN040/050/070/080/090 に vendor 済み。未コミット。
+- 2026-12-18 追記（Claude・MSN080）：0.1.16 に DelayCore.h と tools/test_dly（`bash tools/test_dly/run.sh` ALL OK）を追加。未コミット。MSN080Echo に vendor 済み。0.1.15（RevCore.h）の上に積んでいる。
+- 2026-12-18 追記（Claude・MSN070）：0.1.15 に RevCore.h（jpk::rev::Core / analyse / WetMeter）と tools/test_rev（`bash tools/test_rev/run.sh` ALL OK）を追加。未コミット。MSN070Ambience に vendor 済み。0.1.14（SatCore.h）の上に積んでいる。
+- 2026-12-18 追記（Claude・MSN050）：0.1.14 に SatCore.h（jpk::sat::Core / AddedMeter）と tools/test_sat（`bash tools/test_sat/run.sh` ALL OK）を追加。未コミット。MSN050Color に vendor 済み。0.1.13（DemoLevel.h）は別スレッドのコミット済み・origin 未 push。
+- 2026-12-18 追記（Claude：0.1.13）：DemoLevel.h 追加（Demo レベルの共通ルール）。060／065 の ThirdParty へは DemoLevel.h だけ個別コピー（コア全体の再同期はしていない）。MSN020／040 は固定しきい値ミッションと絡むため未適用。
+- 2026-12-17 追記（Claude・MSN030）：0.1.12 のコミット 887ab66（MSN040 スレッド）に EqCore.h・SpectrumAnalyzer.h が同梱され push 済み。EqCore.h・SpectrumAnalyzer.h・tools/test_eq（`bash tools/test_eq/run.sh` ALL OK）を追加。tools/test_eq は未コミット。MSN030Unmasking に vendor 済み。
 - 2026-12-17 追記（Claude・MSN040 段階1）：0.1.6 に Compressor.h・DynMeter.h・tools/test_dyn を追加（未コミット）。`bash tools/test_dyn/run.sh` で T1 素通し・T2 comp::Core と同一・T3 Webノートと同一（6e-7 dB）・T4 サンプルレート・T6 単調性が通ることを確認（Linux で実行。Mac では未実行）。ビルド（JUCE）・DAW は未確認。
 - 2026-12-16 記録整合（Claude・読み取り確認：git log/Releases）：jpk-lab-core 0.1.5（MyMix：My Mix/Lessons 切替・共有設定・ガイドライト）は d84d8fd で main にコミット・push 済み。バージョンは VERSION ファイルで管理（CMakeLists.txt は無い）。MSN010/020/025/060/065 がこれを同期して使用。下の「未設定」「2026-12-12」の記述は古い。
 - 最終更新：2026-12-12（引き継ぎキット初期導入）
@@ -27,4 +33,5 @@
 <!-- AUTO-SNAPSHOT-END -->
 
 - 2026-12-18: MSN090 Bus は新規 core なし（Compressor/DynMeter/EqCore を再利用）。core は 0.1.16 のまま。
+
 - 2026-12-18 追記: VERSION 0.1.17。JpkTokens.h / JpkFlat.h（FlatButton・ArcKnob・LessonPicker・縦メーター・フラット針VU・CreditLabel・FlatLookAndFeel）追加、MSN090Bus で試用。未コミット。フォント（Inter/Plex Mono）は未同梱で Hiragino Sans / Menlo 代用。
