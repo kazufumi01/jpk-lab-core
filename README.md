@@ -1,4 +1,4 @@
-# jpk-lab-core（非公開・正本）
+# jpk-lab-core（共通コア・JPK Lab）
 
 MIX練習系 Lab（Mix Balance Lab、Cleanup Lab、今後の Pan & Width Lab など）が共有するコード。
 製品へは `tools/vendor.sh <製品フォルダ>` で `ThirdParty/jpk-lab-core/src` にコピーし、製品側では直接編集しない（jpk-reverb-core と同じ方式。公開リポジトリ単体でビルドできる）。
@@ -8,7 +8,7 @@ MIX練習系 Lab（Mix Balance Lab、Cleanup Lab、今後の Pan & Width Lab な
 | MeterDSP.h | K特性、True Peak、VU（IEC ballistics）、300ms RMS、ラウドネス用ブロック、チャンネルプローブ | Mix Balance Lab 0.1.0 |
 | Meters.h | MeterBank：3系統（例 Clean/Dirty/処理後）の Peak・RMS・VU・LUFS-M/S/I・<40Hz・14kHz< | Cleanup Lab 0.1.5 |
 | LevelMatch.h | 音量をそろえた A/B（K特性・3秒窓で B を A のラウドネスに合わせる、±18dB） | 新規 |
-| SampleSource.h | 練習素材の WAV/AIFF/FLAC ループ再生（~/Music/JPK Lab Samples、メッセージスレッドで読み込み、任意で RMS 正規化） | 新規（0.1.1 で正規化を追加） |
+| SampleSource.h | 練習素材の WAV/AIFF/FLAC ループ再生（素材フォルダ、メッセージスレッドで読み込み、任意で RMS 正規化） | 新規（0.1.1 で正規化を追加） |
 | ResonanceSuppressor.h | レゾナンスサプレッサー（STFT N=2048、Web reso-lab の RSCore/RSStream を移植、ステレオリンク、固定レイテンシー N） | 新規（0.1.2） |
 | StereoMeter.h | 相関計：相関・L/R バランス・幅（S/M）・モノ化時の低下（K特性）・パン位置（−3dB則の逆関数） | 新規（0.1.3） |
 | LabMission.h | ミッション枠組み：Text（日英）・難易度と許容倍率・結果採点（Criterion/ScoreResult）・3段ヒント・進捗（合格／ヒント数） | 新規（0.1.3、Cleanup Lab から一般化） |
