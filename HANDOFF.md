@@ -5,6 +5,7 @@
      作業を終えるAIは、下の「現在地」を更新してから離れること。 -->
 
 ## 現在地（手動/AI更新欄）
+- 2026-12-19 追記（Claude）：VERSION 0.1.21。VU 校正を −3.01 dB 補正：MeterDSP.h の `meter::VU` の駆動定数 `kVuDrive`＝(π/2)/√2（旧 π/2＝サイン波ピークが 0 VU で実 VU より +3 dB 高かった）。0 VU＝サイン波 RMS が基準（−18 dBFS RMS＝ピーク −15）。針の動き（300 ms で 99 %）は不変。tools/test_vu（`bash tools/test_vu/run.sh` ALL OK、before.txt／after.txt）。MeterDSP.h を MeterBridge／CleanupLab／MixBalanceLab に同期（他の MSN030〜090・PanWidth は MeterDSP の VU を使わない：自前の RMS 基準 VU で補正不要）。未コミット。
 - 2026-12-18 追記（Claude）：VERSION 0.1.18。JpkFlat.h に HelpBubble・CommonControls/attachCommonHelp（共通ボタンのヘルプ文 JA/EN）・wrapLines/drawLines（行間 1.4）を追加。MSN040/050/070/080/090 に vendor 済み。未コミット。
 - 2026-12-18 追記（Claude・MSN080）：0.1.16 に DelayCore.h と tools/test_dly（`bash tools/test_dly/run.sh` ALL OK）を追加。未コミット。MSN080Echo に vendor 済み。0.1.15（RevCore.h）の上に積んでいる。
 - 2026-12-18 追記（Claude・MSN070）：0.1.15 に RevCore.h（jpk::rev::Core / analyse / WetMeter）と tools/test_rev（`bash tools/test_rev/run.sh` ALL OK）を追加。未コミット。MSN070Ambience に vendor 済み。0.1.14（SatCore.h）の上に積んでいる。

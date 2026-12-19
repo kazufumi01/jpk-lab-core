@@ -1,0 +1,23 @@
+== jpk-lab-core meter::VU (MeterDSP.h)
+  signal                         |  VU [dB] | t99 [s]
+  1 kHz sine -18 dBFS RMS        |    -0.01 |  0.298
+  1 kHz sine -21 dBFS RMS        |    -3.01 |  0.298
+  1 kHz sine -15 dBFS RMS        |    +2.99 |  0.298
+  pink noise -18 dBFS RMS        |    -0.75 |  0.308
+  sine -18 RMS reads 0 VU                      got   -0.01  want   +0.00 ±0.05  ok
+  sine -21 RMS reads -3 VU                     got   -3.01  want   -3.00 ±0.05  ok
+  sine -15 RMS reads +3 VU                     got   +2.99  want   +3.00 ±0.05  ok
+  pink -18 RMS (avg-rectified ~ -1 dB vs RMS)  got   -0.75  want   -1.00 ±0.60  ok
+  ballistics t99 (300 ms)                      got   +0.30  want   +0.30 ±0.03  ok
+== MSN010 bridge::VU (BridgeDSP.h)
+  signal                         |  VU [dB] | t99 [s]
+  1 kHz sine -18 dBFS RMS        |    -0.01 |  0.298
+  1 kHz sine -21 dBFS RMS        |    -3.01 |  0.298
+  1 kHz sine -15 dBFS RMS        |    +2.99 |  0.298
+  pink noise -18 dBFS RMS        |    -0.75 |  0.308
+  sine -18 RMS reads 0 VU                      got   -0.01  want   +0.00 ±0.05  ok
+  sine -21 RMS reads -3 VU                     got   -3.01  want   -3.00 ±0.05  ok
+  sine -15 RMS reads +3 VU                     got   +2.99  want   +3.00 ±0.05  ok
+  pink -18 RMS (avg-rectified ~ -1 dB vs RMS)  got   -0.75  want   -1.00 ±0.60  ok
+  ballistics t99 (300 ms)                      got   +0.30  want   +0.30 ±0.03  ok
+ALL OK
