@@ -5,6 +5,7 @@
      作業を終えるAIは、下の「現在地」を更新してから離れること。 -->
 
 ## 現在地（手動/AI更新欄）
+- 2026-12-21 追記：0.1.23。src/SpectrumDisplay.h（表示専用スペアナ：短い窓・アタック/リリース・滑らかな曲線。判定には使わない）を追加。MSN020/025・030 に個別コピー。
 - 2026-12-19 追記：VERSION 0.1.22。JpkFlat.h の `boldTerms` の範囲外読み書き（ヒープ破壊）を修正：JUCE `String::indexOf` が文字列末尾で操作名の先頭と部分一致した位置を返すことがあり、`mark[]` の外へ書いていた。`indexOf` の結果を `substring` で照合し、範囲外なら打ち切る。tools/test_bold（`bash tools/test_bold/run.sh asan`＝ASan+UBSan、126 ケース fails=0。旧コードは ASan が heap-buffer-overflow を検出）。vendor 側は boldTerms を持つ MSN010／020／025／030／060／065 にだけ同じ修正を最小パッチで適用（JpkFlat.h の他の差分＝drawFlatVU の scale 等は未同期のまま）。boldTerms を持たない 040／050／070／080／090 は影響なし。
 - 2026-12-19 追記：VERSION 0.1.21。VU 校正を −3.01 dB 補正：MeterDSP.h の `meter::VU` の駆動定数 `kVuDrive`＝(π/2)/√2（旧 π/2＝サイン波ピークが 0 VU で実 VU より +3 dB 高かった）。0 VU＝サイン波 RMS が基準（−18 dBFS RMS＝ピーク −15）。針の動き（300 ms で 99 %）は不変。tools/test_vu（`bash tools/test_vu/run.sh` ALL OK、before.txt／after.txt）。MeterDSP.h を MeterBridge／CleanupLab／MixBalanceLab に同期（他の MSN030〜090・PanWidth は MeterDSP の VU を使わない：自前の RMS 基準 VU で補正不要）。
 - 2026-12-18 追記：VERSION 0.1.18。JpkFlat.h に HelpBubble・CommonControls/attachCommonHelp（共通ボタンのヘルプ文 JA/EN）・wrapLines/drawLines（行間 1.4）を追加。MSN040/050/070/080/090 に vendor 済み。
